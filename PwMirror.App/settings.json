@@ -1,0 +1,16 @@
+{
+  "clientDiscovery": {
+    "processNames": [
+      "elementclient",
+      "elementclient_64"
+    ]
+  },
+  "characterDiscovery": {
+    "windowTitleProfiles": [
+      {
+        "id": "MetaPW-WindowTitle-v1",
+        "suffix": "::MetaPW"
+      }
+    ]
+  }
+}
