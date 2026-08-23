@@ -12,6 +12,21 @@ public sealed class MirrorSessionTests
         Assert.False(session.Enabled);
         Assert.Null(session.Primary);
         Assert.Empty(session.Secondaries);
+        Assert.Empty(session.EnabledKeys);
+    }
+
+    [Fact]
+    public void EnabledKeysCanBeSelectedIndependently()
+    {
+        var session = new MirrorSession();
+
+        session.SetKeyEnabled(MirrorKey.F1, enabled: true);
+        session.SetKeyEnabled(MirrorKey.D3, enabled: true);
+        session.SetKeyEnabled(MirrorKey.F1, enabled: false);
+
+        Assert.False(session.IsKeyEnabled(MirrorKey.F1));
+        Assert.True(session.IsKeyEnabled(MirrorKey.D3));
+        Assert.Equal([MirrorKey.D3], session.EnabledKeys);
     }
 
     [Fact]

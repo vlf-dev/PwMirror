@@ -21,11 +21,26 @@ public sealed class MirrorEngineTests
     {
         var session = new MirrorSession();
         session.SetPrimary(CreateClient(10));
+        session.SetKeyEnabled(MirrorKey.F1, enabled: true);
         var engine = new MirrorEngine(session);
 
         var result = engine.Enable();
 
         Assert.Equal(MirrorActivationResult.MissingSecondaries, result);
+        Assert.False(session.Enabled);
+    }
+
+    [Fact]
+    public void EnableRequiresAtLeastOneKey()
+    {
+        var session = new MirrorSession();
+        session.SetPrimary(CreateClient(10));
+        session.SetSecondary(CreateClient(20), selected: true);
+        var engine = new MirrorEngine(session);
+
+        var result = engine.Enable();
+
+        Assert.Equal(MirrorActivationResult.MissingKeys, result);
         Assert.False(session.Enabled);
     }
 
@@ -86,6 +101,7 @@ public sealed class MirrorEngineTests
         var session = new MirrorSession();
         session.SetPrimary(CreateClient(10));
         session.SetSecondary(CreateClient(20), selected: true);
+        session.SetKeyEnabled(MirrorKey.F1, enabled: true);
         return session;
     }
 

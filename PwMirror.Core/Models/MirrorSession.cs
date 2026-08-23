@@ -6,6 +6,7 @@ namespace PwMirror.Core.Models;
 public sealed class MirrorSession
 {
     private readonly Dictionary<int, PwClient> _secondaries = [];
+    private readonly HashSet<MirrorKey> _enabledKeys = [];
 
     public PwClient? Primary { get; private set; }
 
@@ -14,6 +15,31 @@ public sealed class MirrorSession
         .ToArray();
 
     public bool Enabled { get; private set; }
+
+    public IReadOnlyList<MirrorKey> EnabledKeys => _enabledKeys
+        .OrderBy(key => key)
+        .ToArray();
+
+    public bool IsKeyEnabled(MirrorKey key) => _enabledKeys.Contains(key);
+
+    public void SetKeyEnabled(MirrorKey key, bool enabled)
+    {
+        if (!Enum.IsDefined(key))
+        {
+            throw new ArgumentOutOfRangeException(nameof(key), key, "Tecla não suportada.");
+        }
+
+        if (enabled)
+        {
+            _enabledKeys.Add(key);
+        }
+        else
+        {
+            _enabledKeys.Remove(key);
+        }
+
+        EnsureSafeEnabledState();
+    }
 
     public void SetPrimary(PwClient? client)
     {
@@ -103,10 +129,10 @@ public sealed class MirrorSession
 
     internal void SetEnabled(bool enabled)
     {
-        if (enabled && (Primary is null || _secondaries.Count == 0))
+        if (enabled && (Primary is null || _secondaries.Count == 0 || _enabledKeys.Count == 0))
         {
             throw new InvalidOperationException(
-                "A sessão exige um personagem principal e ao menos um secundário para ser ativada.");
+                "A sessão exige um personagem principal, ao menos um secundário e uma tecla habilitada para ser ativada.");
         }
 
         Enabled = enabled;
@@ -114,7 +140,7 @@ public sealed class MirrorSession
 
     private void EnsureSafeEnabledState()
     {
-        if (Primary is null || _secondaries.Count == 0)
+        if (Primary is null || _secondaries.Count == 0 || _enabledKeys.Count == 0)
         {
             Enabled = false;
         }

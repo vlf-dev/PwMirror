@@ -9,7 +9,10 @@ using PwMirror.Core.Models;
 using PwMirror.Core.Services;
 using PwMirror.PerfectWorld.ClientDiscovery;
 using PwMirror.PerfectWorld.CharacterReader;
+using PwMirror.Windows.InputSender;
+using PwMirror.Windows.KeyboardHook;
 using PwMirror.Windows.ProcessManager;
+using PwMirror.Windows.WindowManager;
 
 namespace PwMirror.App;
 
@@ -68,9 +71,21 @@ public partial class App : Application, IDisposable
                 new WindowTitleCharacterReader(settings.CharacterDiscovery.WindowTitleProfiles),
                 _logger);
 
-            var mirrorEngine = new MirrorEngine(new MirrorSession());
-            var viewModel = new MainViewModel(_clientDiscovery, _logger, mirrorEngine);
-            var window = new MainWindow(viewModel);
+            var mirrorSession = new MirrorSession();
+            var mirrorEngine = new MirrorEngine(mirrorSession);
+            var keyboardInputSource = new RawInputKeyboardSource();
+            var inputMirrorService = new InputMirrorService(
+                mirrorSession,
+                new Win32ForegroundProcessProvider(),
+                new PostMessageInputSender(),
+                _logger);
+            var viewModel = new MainViewModel(
+                _clientDiscovery,
+                _logger,
+                mirrorEngine,
+                inputMirrorService,
+                keyboardInputSource);
+            var window = new MainWindow(viewModel, keyboardInputSource);
             MainWindow = window;
             window.Show();
 

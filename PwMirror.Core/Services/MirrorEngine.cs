@@ -9,7 +9,9 @@ public sealed class MirrorEngine(MirrorSession session)
 {
     public MirrorSession Session { get; } = session ?? throw new ArgumentNullException(nameof(session));
 
-    public bool CanEnable => Session.Primary is not null && Session.Secondaries.Count > 0;
+    public bool CanEnable => Session.Primary is not null &&
+        Session.Secondaries.Count > 0 &&
+        Session.EnabledKeys.Count > 0;
 
     public MirrorActivationResult Enable()
     {
@@ -26,6 +28,11 @@ public sealed class MirrorEngine(MirrorSession session)
         if (Session.Secondaries.Count == 0)
         {
             return MirrorActivationResult.MissingSecondaries;
+        }
+
+        if (Session.EnabledKeys.Count == 0)
+        {
+            return MirrorActivationResult.MissingKeys;
         }
 
         Session.SetEnabled(true);

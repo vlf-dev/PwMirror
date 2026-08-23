@@ -177,31 +177,40 @@
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
 
-                        <Border Style="{StaticResource Card}" ToolTip="Keyboard Mirror será habilitado no M5.">
-                            <StackPanel IsEnabled="False">
+                        <Border Style="{StaticResource Card}" ToolTip="Selecione as teclas físicas que serão enviadas aos secundários.">
+                            <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="TECLAS REPLICADAS" />
-                                <CheckBox Margin="0,0,0,14" Content="SpaceBar" />
-                                <UniformGrid Columns="4">
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F1" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F2" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F3" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F4" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F5" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F6" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F7" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="F8" />
-                                </UniformGrid>
-                                <UniformGrid Columns="5" Margin="0,4,0,0">
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="1" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="2" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="3" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="4" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="5" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="6" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="7" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="8" />
-                                    <CheckBox Style="{StaticResource KeyOption}" Content="9" />
-                                </UniformGrid>
+                                <CheckBox Margin="0,0,0,14"
+                                          Content="{Binding SpaceKeyOption.Label}"
+                                          IsChecked="{Binding SpaceKeyOption.IsSelected, Mode=TwoWay}" />
+                                <ItemsControl ItemsSource="{Binding FunctionKeyOptions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="4" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource KeyOption}"
+                                                      Content="{Binding Label}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding NumberKeyOptions}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="5" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Style="{StaticResource KeyOption}"
+                                                      Content="{Binding Label}"
+                                                      IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
                         </Border>
 

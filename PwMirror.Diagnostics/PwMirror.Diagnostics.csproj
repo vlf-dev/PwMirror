@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PwMirror.Core\PwMirror.Core.csproj" />
     <ProjectReference Include="..\PwMirror.Windows\PwMirror.Windows.csproj" />
   </ItemGroup>
 

@@ -64,9 +64,30 @@ A seleção é mantida enquanto a aplicação está aberta. Persistência entre 
 
 O M4 não captura nem envia teclas. `ATIVO` significa que a sessão lógica está armada para receber features futuras.
 
-## M5–M9 — não iniciados
+## M5 — Keyboard Mirror — concluído em 2026-08-22
 
-- M5: Keyboard Mirror, após experimento de input;
+- documentação oficial de captura e envio revisada;
+- `IInputSender` e allowlist tipada de teclas criados;
+- `PostMessageInputSender` validado no MetaPW em background e conectado ao engine;
+- probe de um único `WM_KEYDOWN/WM_KEYUP` disponível no diagnóstico;
+- testes estruturais do mapeamento Win32 adicionados;
+- decisão de escopo: cliques nos slots não serão capturados nem replicados;
+- captura física por Raw Input implementada;
+- regras de Enabled, Primary em foreground, allowlist e Secondaries implementadas;
+- checkboxes da UI e desarme `Ctrl+Shift+F12` implementados;
+- pareamento de KeyDown/KeyUp e supressão de auto-repeat implementados;
+- validação manual concluída com filtro `F1`–`F3`, liga/desliga, foreground, emergência, três Secondaries e auto-repeat;
+- pendente futuro, sem bloquear o M5: estratégia segura para detectar chat/campo de texto.
+
+## M5.1 — Remapeamento de teclas — planejado
+
+- permitir bindings como `X -> F1`, mantendo `F1 -> F1` como padrão;
+- separar a tecla física de gatilho da tecla enviada aos Secondaries;
+- letras permanecerão desabilitadas por padrão devido ao risco de acionamento durante chat;
+- definir e testar a política para gatilhos duplicados antes da implementação.
+
+## M6–M9 — não iniciados
+
 - M6: CharacterId, se necessário;
 - M7: Follow, após pesquisa e conclusão apresentada;
 - M8: Party, após pesquisa e conclusão apresentada;

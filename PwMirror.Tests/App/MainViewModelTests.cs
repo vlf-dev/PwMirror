@@ -75,8 +75,13 @@ public sealed class MainViewModelTests
 
         viewModel.SecondaryCandidates[0].IsSelected = true;
 
+        Assert.False(viewModel.ToggleMirrorCommand.CanExecute(null));
+        Assert.Equal("Selecione ao menos uma tecla", viewModel.MirrorReadinessText);
+
+        viewModel.FunctionKeyOptions[0].IsSelected = true;
+
         Assert.True(viewModel.ToggleMirrorCommand.CanExecute(null));
-        Assert.Equal("Pronto para ativar", viewModel.MirrorReadinessText);
+        Assert.StartsWith("Pronto para ativar", viewModel.MirrorReadinessText);
     }
 
     [Fact]
@@ -91,6 +96,7 @@ public sealed class MainViewModelTests
         await viewModel.InitializeAsync();
         viewModel.SelectedPrimary = clients[0];
         viewModel.SecondaryCandidates[0].IsSelected = true;
+        viewModel.FunctionKeyOptions[0].IsSelected = true;
 
         viewModel.ToggleMirrorCommand.Execute(null);
 
@@ -113,13 +119,11 @@ public sealed class MainViewModelTests
             CreateClient(31740, "HaveaNiceDay")
         };
         var logger = new RecordingLogger();
-        var viewModel = new MainViewModel(
-            new FixedDiscovery(clients),
-            logger,
-            new MirrorEngine(new MirrorSession()));
+        var viewModel = CreateViewModel(new FixedDiscovery(clients), logger);
         await viewModel.InitializeAsync();
         viewModel.SelectedPrimary = clients[0];
         viewModel.SecondaryCandidates[0].IsSelected = true;
+        viewModel.FunctionKeyOptions[0].IsSelected = true;
         viewModel.ToggleMirrorCommand.Execute(null);
 
         viewModel.SecondaryCandidates[0].IsSelected = false;
@@ -129,8 +133,23 @@ public sealed class MainViewModelTests
         Assert.Contains(AppEvent.MirrorDisabled, logger.Events);
     }
 
-    private static MainViewModel CreateViewModel(IClientDiscovery clientDiscovery) =>
-        new(clientDiscovery, new NullLogger(), new MirrorEngine(new MirrorSession()));
+    private static MainViewModel CreateViewModel(
+        IClientDiscovery clientDiscovery,
+        IAppLogger? logger = null)
+    {
+        logger ??= new NullLogger();
+        var session = new MirrorSession();
+        return new MainViewModel(
+            clientDiscovery,
+            logger,
+            new MirrorEngine(session),
+            new InputMirrorService(
+                session,
+                new FixedForegroundProcessProvider(),
+                new SuccessfulInputSender(),
+                logger),
+            new FakeKeyboardInputSource());
+    }
 
     private sealed class EmptyDiscovery : IClientDiscovery
     {
@@ -179,5 +198,41 @@ public sealed class MainViewModelTests
             string message,
             IReadOnlyDictionary<string, object?>? properties = null,
             Exception? exception = null) => Events.Add(eventId);
+    }
+
+    private sealed class FixedForegroundProcessProvider : IForegroundProcessProvider
+    {
+        public int? GetForegroundProcessId() => 9400;
+    }
+
+    private sealed class SuccessfulInputSender : IInputSender
+    {
+        public InputSendResult SendKeyEvent(
+            nint windowHandle,
+            MirrorKey key,
+            KeyTransition transition) => InputSendResult.Success;
+    }
+
+    private sealed class FakeKeyboardInputSource : IKeyboardInputSource
+    {
+        public event EventHandler<KeyboardInputEvent>? InputReceived
+        {
+            add { }
+            remove { }
+        }
+
+        public event EventHandler? EmergencyStopRequested
+        {
+            add { }
+            remove { }
+        }
+
+        public void Start(nint windowHandle)
+        {
+        }
+
+        public void Dispose()
+        {
+        }
     }
 }

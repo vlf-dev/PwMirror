@@ -15,6 +15,9 @@ public enum AppEvent
     SecondaryDeselected,
     MirrorEnabled,
     MirrorDisabled,
+    InputCaptured,
+    InputMirrored,
+    InputFailed,
     ConfigurationLoaded,
     ConfigurationFailed,
     UnexpectedError
